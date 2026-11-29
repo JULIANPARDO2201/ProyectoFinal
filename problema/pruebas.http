@@ -1,0 +1,153 @@
+### F1. Listar espacios
+GET http://localhost:8080/api/espacios
+
+### F1. Consultar disponibilidad (primera vez: calendario externo)
+GET http://localhost:8080/api/espacios/SAL-01/disponibilidad?fecha=2026-12-01&inicio=09:00&fin=12:00
+
+### F1. La misma consulta (segunda vez: la responde la caché del Proxy)
+GET http://localhost:8080/api/espacios/SAL-01/disponibilidad?fecha=2026-12-01&inicio=09:00&fin=12:00
+
+### F2. Crear reserva de miembro con proyector y café
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "codigoEspacio": "SAL-01",
+  "fecha": "2026-12-01",
+  "inicio": "09:00",
+  "fin": "12:00",
+  "asistentes": 4,
+  "servicios": ["proyector", "cafe"],
+  "notas": "Reunion de planeacion",
+  "nombreCliente": "Ana Gomez",
+  "correoCliente": "ana@correo.com",
+  "tipoCliente": "MIEMBRO",
+  "modalidad": "HORA"
+}
+
+### F2. La misma franja otra vez (409, se solapa)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "codigoEspacio": "SAL-01",
+  "fecha": "2026-12-01",
+  "inicio": "09:00",
+  "fin": "12:00",
+  "asistentes": 4,
+  "servicios": ["proyector", "cafe"],
+  "notas": "Reunion de planeacion",
+  "nombreCliente": "Ana Gomez",
+  "correoCliente": "ana@correo.com",
+  "tipoCliente": "MIEMBRO",
+  "modalidad": "HORA"
+}
+
+### F2. Domingo (400, fuera de horario)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "codigoEspacio": "ESC-01",
+  "fecha": "2026-12-06",
+  "inicio": "10:00",
+  "fin": "11:00",
+  "asistentes": 1,
+  "nombreCliente": "Luis",
+  "correoCliente": "luis@correo.com",
+  "tipoCliente": "OCASIONAL",
+  "modalidad": "HORA"
+}
+
+### F3. Consultar la reserva creada
+GET http://localhost:8080/api/reservas/NC-1
+
+### F3. Reserva que no existe (404)
+GET http://localhost:8080/api/reservas/NC-99
+
+### F5. Pagar antes de confirmar (409)
+POST http://localhost:8080/api/reservas/NC-1/pago
+Content-Type: application/json
+
+{
+  "medio": "TARJETA",
+  "referencia": "TRX-1001"
+}
+
+### F4. Confirmar
+POST http://localhost:8080/api/reservas/NC-1/confirmar
+
+### F5. Pago rechazado por la pasarela (400). La reserva sigue CONFIRMADA
+POST http://localhost:8080/api/reservas/NC-1/pago
+Content-Type: application/json
+
+{
+  "medio": "TARJETA",
+  "referencia": "FALLA"
+}
+
+### F5. Pago aceptado (pasa a FINALIZADA)
+POST http://localhost:8080/api/reservas/NC-1/pago
+Content-Type: application/json
+
+{
+  "medio": "TARJETA",
+  "referencia": "TRX-1001"
+}
+
+### F4. Confirmar una reserva ya finalizada (409)
+POST http://localhost:8080/api/reservas/NC-1/confirmar
+
+### F6. Resumen
+GET http://localhost:8080/api/resumen
+
+### F2. Reserva por día completo (miércoles 2 de diciembre de 2026)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "codigoEspacio": "SAL-01",
+  "fecha": "2026-12-02",
+  "inicio": "08:00",
+  "fin": "18:00",
+  "asistentes": 4,
+  "nombreCliente": "Marta",
+  "correoCliente": "marta@correo.com",
+  "tipoCliente": "OCASIONAL",
+  "modalidad": "DIA"
+}
+
+### F4. Cancelar esa reserva
+POST http://localhost:8080/api/reservas/NC-2/cancelar
+
+### F2. Promoción en un escritorio (paga el 80 %)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "codigoEspacio": "ESC-01",
+  "fecha": "2026-12-01",
+  "inicio": "10:00",
+  "fin": "11:00",
+  "asistentes": 1,
+  "nombreCliente": "Sofia",
+  "correoCliente": "sofia@correo.com",
+  "tipoCliente": "OCASIONAL",
+  "modalidad": "PROMOCION"
+}
+
+### F2. Mantenimiento del calendario externo (409)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "codigoEspacio": "SAL-01",
+  "fecha": "2026-12-24",
+  "inicio": "08:00",
+  "fin": "12:00",
+  "asistentes": 4,
+  "nombreCliente": "Luis",
+  "correoCliente": "luis@correo.com",
+  "tipoCliente": "MIEMBRO",
+  "modalidad": "HORA"
+}

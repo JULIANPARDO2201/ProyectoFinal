@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NodoCowork — Desglose clase por clase</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  body {
+    font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #1a1a1a;
+    margin: 0;
+  }
+  h1 { font-size: 22pt; margin: 0 0 6px 0; }
+  h2 {
+    font-size: 14pt;
+    color: #0b3d5c;
+    border-bottom: 2px solid #0b3d5c;
+    padding-bottom: 4px;
+    margin-top: 28px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 12pt;
+    color: #145c8a;
+    margin: 18px 0 6px 0;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 11pt;
+    margin: 14px 0 4px 0;
+    color: #222;
+    page-break-after: avoid;
+  }
+  .subtitle { font-size: 12pt; color: #444; margin-bottom: 18px; }
+  .meta { font-size: 9.5pt; color: #555; margin-bottom: 22px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #bbb; padding: 5px 7px; vertical-align: top; }
+  th { background: #e8f1f6; text-align: left; }
+  tr { page-break-inside: avoid; }
+  .clase {
+    border: 1px solid #cfd8dc;
+    border-left: 5px solid #145c8a;
+    padding: 8px 10px;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+    background: #fafcfd;
+  }
+  .clase h4 { margin-top: 0; }
+  .tag {
+    display: inline-block;
+    font-size: 8pt;
+    background: #145c8a;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-right: 4px;
+    letter-spacing: 0.3px;
+  }
+  .tag.soporte { background: #5d6d7e; }
+  .tag.web { background: #1e8449; }
+  .label { font-weight: bold; color: #0b3d5c; }
+  p { margin: 4px 0 6px 0; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+  .aviso {
+    background: #fff6e5;
+    border: 1px solid #e0c070;
+    padding: 8px 10px;
+    margin: 10px 0 16px 0;
+  }
+  .toc a { color: #145c8a; text-decoration: none; }
+  .toc li { margin-bottom: 3px; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #eee; padding: 0 3px; }
+  .small { font-size: 9pt; color: #444; }
+  .portada { margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <h1>NodoCowork</h1>
+  <div class="subtitle">Desglose clase por clase para revisar el código</div>
+  <div class="meta">
+    Caso A — Modelos de Programación. Agrupado por problema del banco (P1 a P12) y por patrón.
+    Cada clase dice qué hace, qué problema resuelve, cómo lo hace y por qué existe.
+    El paquete <code>dominio</code> no importa Spring. La web y la configuración sí.
+  </div>
+</div>
+
+<h2>Cómo usar este documento</h2>
+<p>Revise un patrón a la vez. Abra las clases del recuadro, lea este texto y compare con el código. La pregunta de sustentación siempre es la misma: <strong>qué pasaría si quitamos esta clase</strong>.</p>
+<ul class="toc">
+  <li>P2 Factory Method — tipos de espacio</li>
+  <li>P3 Singleton — consecutivo y horario únicos</li>
+  <li>P1 Builder — armar una reserva con datos opcionales</li>
+  <li>P4 Decorator — servicios adicionales combinables</li>
+  <li>P9 Strategy — tarifas intercambiables</li>
+  <li>P10 Chain of Responsibility — validaciones</li>
+  <li>P7 Proxy — caché del calendario externo</li>
+  <li>P11 State — transiciones de la reserva</li>
+  <li>P5 Adapter — pasarela de pago ajena</li>
+  <li>P12 Observer — avisos y resumen</li>
+  <li>P6 Facade — puerta única del dominio</li>
+  <li>Clases de soporte del dominio (no son un patrón GoF)</li>
+  <li>Capa web y configuración</li>
+</ul>
+
+<h2>Mapa rápido: problema, patrón y clases</h2>
+<table>
+  <tr><th>Problema</th><th>Patrón</th><th>Clases que debe abrir</th></tr>
+  <tr><td>P2. Cada tipo de espacio tiene reglas propias</td><td>Factory Method</td><td>CreadorEspacio, CreadorEscritorio, CreadorSala, CreadorAuditorio, Espacio, Escritorio, SalaReuniones, Auditorio</td></tr>
+  <tr><td>P3. Consecutivo y horario únicos</td><td>Singleton</td><td>ParametrosNodo</td></tr>
+  <tr><td>P1. Reserva con muchos datos opcionales</td><td>Builder</td><td>ReservaBuilder, Reserva (constructor)</td></tr>
+  <tr><td>P4. Extras combinables que cambian precio</td><td>Decorator</td><td>ConceptoPrecio, PrecioBase, ExtraServicio, ConProyector, ConCafe, ConGrabacion, ConTecnico, EnvolvedorServicio, CatalogoServicios</td></tr>
+  <tr><td>P9. La tarifa cambia según el caso</td><td>Strategy</td><td>Tarifa, TarifaPorHora, TarifaPorDia, TarifaMembresia, TarifaPromocion, CatalogoTarifas</td></tr>
+  <tr><td>P10. Varias validaciones antes de crear</td><td>Chain of Responsibility</td><td>ManejadorValidacion, ValidadorHorario, ValidadorAforo, ValidadorDisponibilidad, ValidadorMembresia, SolicitudValidacion, ReglasHorario</td></tr>
+  <tr><td>P7. Calendario externo lento y repetido</td><td>Proxy</td><td>Calendario, CalendarioExterno, CalendarioProxy, ResultadoCalendario</td></tr>
+  <tr><td>P11. Estados con transiciones distintas</td><td>State</td><td>EstadoReserva, EstadoPendiente, EstadoConfirmada, EstadoCancelada, EstadoFinalizada, Reserva</td></tr>
+  <tr><td>P5. Pasarela con otro formato de datos</td><td>Adapter</td><td>PasarelaPago, PasarelaLegacy, AdaptadorPasarela, SolicitudPago, ResultadoPago</td></tr>
+  <tr><td>P12. Varios deben enterarse del cambio</td><td>Observer</td><td>ObservadorReserva, EventoReserva, TipoEvento, ResumenOperaciones, AvisoAdministrador, CorreoSimulado</td></tr>
+  <tr><td>P6. El cliente no debe conocer el interior</td><td>Facade</td><td>NodoCowork</td></tr>
+</table>
+<p class="small">Sin estos patrones, F2 (crear reserva) se llenaría de <code>if</code> para tipo de espacio, tarifa, extras, validación y avisos. Cada patrón saca una de esas variaciones a una jerarquía de clases.</p>
+
+<!-- ============================================================ -->
+<h2>P2 — Factory Method (creacional)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> cada tipo de espacio (escritorio, sala, auditorio) tiene capacidad, tarifa y reglas propias, y se van a agregar más tipos.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> <code>new Escritorio()</code>, <code>new Sala()</code> y un <code>if (tipo)</code> repartidos por el código. Un tipo nuevo obliga a tocar todos esos sitios.</p>
+  <p><span class="label">Cómo se ve en el código:</span> una clase abstracta creadora con <code>crear()</code>; cada subclase decide qué producto concreto instanciar. El producto común es <code>Espacio</code>.</p>
+</div>
+
+<div class="clase">
+  <h4>Espacio <span class="tag">Producto abstracto</span></h4>
+  <p><span class="label">Qué hace.</span> Define el contrato de algo que se puede reservar: código, nombre, tipo, capacidad, tarifas, duración mínima y si admite reserva por día.</p>
+  <p><span class="label">Problema que resuelve.</span> El resto del sistema (tarifa, validación, DTO) no puede depender de Escritorio o Auditorio. Necesita un tipo común.</p>
+  <p><span class="label">Cómo.</span> Es abstracta. Guarda código y nombre (comunes a todos). Los métodos de reglas son abstractos para que cada hija los implemente. <code>minimoAsistentesOcasional()</code> tiene valor por defecto 1; el auditorio lo sobrescribe a 10.</p>
+  <p><span class="label">Por qué.</span> Open/Closed y Liskov: quien reserva un <code>Espacio</code> puede recibir cualquiera de las tres hijas sin cambiar su código. Si mañana hay una cabina telefónica, se agrega otra hija.</p>
+</div>
+
+<div class="clase">
+  <h4>Escritorio <span class="tag">Producto concreto</span></h4>
+  <p><span class="label">Qué hace.</span> Un puesto individual: capacidad 1, 8.000 la hora, 50.000 el día, mínimo 1 hora.</p>
+  <p><span class="label">Problema que resuelve.</span> Las reglas del escritorio no pueden vivir en un <code>if</code> genérico. Son distintas a las de una sala.</p>
+  <p><span class="label">Cómo.</span> Extiende <code>Espacio</code> y responde cada método con sus números fijos.</p>
+  <p><span class="label">Por qué.</span> Si cambia el precio del escritorio, se toca solo esta clase. La sala y el auditorio no se enteran.</p>
+</div>
+
+<div class="clase">
+  <h4>SalaReuniones <span class="tag">Producto concreto</span></h4>
+  <p><span class="label">Qué hace.</span> Sala para 8 personas, 35.000 la hora, 200.000 el día, mínimo 1 hora.</p>
+  <p><span class="label">Problema / cómo / por qué.</span> Igual que Escritorio, con otros números. Existe para no mezclar las reglas de aforo y precio de la sala con las del escritorio.</p>
+</div>
+
+<div class="clase">
+  <h4>Auditorio <span class="tag">Producto concreto</span></h4>
+  <p><span class="label">Qué hace.</span> Espacio grande: 80 personas, 120.000 la hora, 700.000 el día, mínimo 2 horas. Un cliente ocasional necesita al menos 10 asistentes.</p>
+  <p><span class="label">Problema que resuelve.</span> El auditorio no es “una sala más grande”. Tiene duración mínima y un mínimo de ocasional que los otros no tienen.</p>
+  <p><span class="label">Cómo.</span> Sobrescribe <code>getDuracionMinimaMinutos()</code> (120) y <code>minimoAsistentesOcasional()</code> (10). El validador de membresía llama a ese método: no pregunta <code>if (esAuditorio)</code>.</p>
+  <p><span class="label">Por qué.</span> Liskov: el auditorio sigue siendo un <code>Espacio</code> sustituible. No lanza excepciones raras; solo responde distinto a las preguntas del contrato.</p>
+</div>
+
+<div class="clase">
+  <h4>CreadorEspacio <span class="tag">Creador abstracto</span></h4>
+  <p><span class="label">Qué hace.</span> Define el método fábrica <code>crear(codigo, nombre)</code> y un método plantilla <code>publicar()</code> que llama a crear e imprime <code>[Fabrica] ...</code>.</p>
+  <p><span class="label">Problema que resuelve.</span> Quien publica un espacio no debe escribir <code>new Escritorio()</code>. Si lo hace, queda acoplado a la clase concreta.</p>
+  <p><span class="label">Cómo.</span> <code>publicar()</code> es final: el proceso es el mismo. <code>crear()</code> es abstracto: cada subclase instancia su producto.</p>
+  <p><span class="label">Por qué.</span> Factory Method de la guía: la clase base define el esqueleto y deja la creación a las hijas. Un tipo nuevo es una subclase nueva de creador, no un <code>else if</code> aquí.</p>
+</div>
+
+<div class="clase">
+  <h4>CreadorEscritorio / CreadorSala / CreadorAuditorio <span class="tag">Creadores concretos</span></h4>
+  <p><span class="label">Qué hacen.</span> Cada uno implementa <code>crear()</code> con <code>return new Escritorio(...)</code>, <code>new SalaReuniones(...)</code> o <code>new Auditorio(...)</code>.</p>
+  <p><span class="label">Problema que resuelven.</span> Encapsular el <code>new</code> de cada tipo. La configuración llama <code>new CreadorEscritorio().publicar("ESC-01", ...)</code> y no conoce la clase del producto más que por el retorno <code>Espacio</code>.</p>
+  <p><span class="label">Por qué son tres clases y no un switch.</span> Un switch en un solo “factory” obliga a modificar esa clase cada vez que aparece un tipo (viola OCP). Tres creadores permiten agregar el cuarto sin tocar los tres existentes.</p>
+</div>
+
+<p class="small"><strong>Dónde se usa:</strong> <code>NodocoworkConfig</code> registra los cuatro espacios de ejemplo con los tres creadores. F1 lista esos objetos. F2 reserva uno de ellos.</p>
+
+<!-- ============================================================ -->
+<h2>P3 — Singleton (creacional)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> hay parámetros de toda la aplicación (consecutivo de reservas, horario) que deben ser únicos.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> dos <code>new ParametrosNodo()</code> darían dos contadores. Dos reservas podrían salir con el mismo id, o validarse contra horarios distintos.</p>
+  <p><span class="label">Cuidado que pide el enunciado:</span> no es un atajo para variables globales. Solo viven aquí datos que de verdad deben ser uno solo.</p>
+</div>
+
+<div class="clase">
+  <h4>ParametrosNodo <span class="tag">Singleton</span></h4>
+  <p><span class="label">Qué hace.</span> Guarda el consecutivo (<code>NC-1</code>, <code>NC-2</code>…) y responde si un día abre, a qué hora abre y a qué hora cierra. El texto del horario también sale de aquí.</p>
+  <p><span class="label">Problema que resuelve.</span> El id de la reserva y el horario de atención no pueden depender de “quién hizo new”. Toda la aplicación debe ver el mismo reloj y el mismo contador.</p>
+  <p><span class="label">Cómo.</span> Constructor privado. Campo estático <code>instancia</code>. <code>obtenerInstancia()</code> crea el objeto la primera vez y siempre devuelve el mismo. <code>siguienteCodigo()</code> está sincronizado para no entregar el mismo número a dos hilos. Horario: lunes a viernes 08:00–18:00, sábado 09:00–13:00, domingo cerrado.</p>
+  <p><span class="label">Por qué.</span> El enunciado marca este problema (P3). Spring ya comparte beans, pero el dominio no puede depender de Spring: el Singleton se implementa a mano, como pide la guía. No se usa para guardar reservas ni espacios; esas listas sí pueden ser un objeto inyectado.</p>
+</div>
+
+<p class="small"><strong>Dónde se usa:</strong> <code>NodoCowork.crearReserva</code> pide el código. <code>ReglasHorario</code> pregunta apertura, cierre y si el día abre.</p>
+
+<!-- ============================================================ -->
+<h2>P1 — Builder (creacional)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> una reserva tiene muchos datos y varios son opcionales (espacio, franja, asistentes, servicios, notas).</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> un constructor telescópico con diez parámetros, o varios constructores sobrecargados. No se entiende qué es cada <code>true</code> o cada <code>null</code>.</p>
+</div>
+
+<div class="clase">
+  <h4>ReservaBuilder <span class="tag">Constructor</span></h4>
+  <p><span class="label">Qué hace.</span> Acumula los datos de la reserva con métodos encadenados (<code>conEspacio</code>, <code>conFranja</code>, <code>conServicios</code>, <code>conNotas</code>, <code>conCliente</code>, <code>conModalidad</code>, <code>conId</code>, <code>conPrecio</code>) y al final <code>construir()</code> crea la <code>Reserva</code>.</p>
+  <p><span class="label">Problema que resuelve.</span> Notas y servicios pueden faltar. El precio se calcula después de la tarifa y los decoradores. No se puede exigir todo en un solo constructor de golpe, en un orden rígido y poco legible.</p>
+  <p><span class="label">Cómo.</span> Campos con paquete visible para que <code>Reserva</code> los copie. Los métodos devuelven <code>this</code> (interfaz fluida de la guía). <code>construir()</code> rechaza si faltan id, espacio, franja o descripción de precio.</p>
+  <p><span class="label">Por qué.</span> El constructor de <code>Reserva</code> es de paquete y solo el builder lo llama. Nadie más puede crear una reserva a medias. En F2 se lee como una frase, no como una lista de argumentos.</p>
+</div>
+
+<div class="clase">
+  <h4>Reserva (parte Builder) <span class="tag">Producto</span></h4>
+  <p><span class="label">Qué hace en este patrón.</span> Recibe el builder en un constructor de paquete y copia los campos a finales (espacio, franja, cliente, totales). Luego crea su estado inicial <code>new EstadoPendiente()</code> (eso ya es State, no Builder).</p>
+  <p><span class="label">Por qué el constructor no es público.</span> Si fuera público, se podría saltar el builder y crear reservas incompletas. El builder es el único camino de construcción.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>P4 — Decorator (estructural)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> los servicios adicionales se combinan libremente y cada uno cambia precio y descripción.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> una clase por combinación (SalaConProyectorYCafe, SalaConCafeYTecnico…). O un <code>if</code> por extra dentro del cálculo del precio. Un extra nuevo obliga a tocar esa fórmula.</p>
+</div>
+
+<div class="clase">
+  <h4>ConceptoPrecio <span class="tag">Componente</span></h4>
+  <p><span class="label">Qué hace.</span> Interfaz mínima: <code>descripcion()</code> y <code>precio()</code>.</p>
+  <p><span class="label">Problema que resuelve.</span> El precio base del espacio y un extra envuelto tienen que poder usarse igual. Quien suma no pregunta “¿eres un extra o la sala?”.</p>
+  <p><span class="label">Por qué es tan chica.</span> ISP: no hay métodos de “nombre del extra” ni de “tipo de espacio”. Solo lo que todo concepto de precio comparte. Así un extra puede envolver a otro extra.</p>
+</div>
+
+<div class="clase">
+  <h4>PrecioBase <span class="tag">Componente concreto</span></h4>
+  <p><span class="label">Qué hace.</span> Es el núcleo que se decora: pide a la tarifa el monto del espacio y arma el texto <code>Sala Andes, tarifa membresia (180 min)</code>.</p>
+  <p><span class="label">Cómo.</span> En el constructor llama <code>tarifa.calcular(espacio, franja)</code> y guarda el resultado. Ya no vuelve a calcular.</p>
+  <p><span class="label">Por qué.</span> El Decorator envuelve un objeto que ya sabe su precio. Sin este núcleo no hay nada que envolver: los extras no calculan la tarifa del espacio.</p>
+</div>
+
+<div class="clase">
+  <h4>ExtraServicio <span class="tag">Decorador abstracto</span></h4>
+  <p><span class="label">Qué hace.</span> Guarda el concepto envuelto. Suma su recargo al precio y concatena <code> + nombre</code> a la descripción.</p>
+  <p><span class="label">Cómo.</span> <code>precio()</code> = <code>envuelto.precio() + recargo()</code>. <code>descripcion()</code> = <code>envuelto.descripcion() + " + " + nombreVisible()</code>. Las hijas solo dicen el nombre y el recargo.</p>
+  <p><span class="label">Por qué.</span> Evita copiar el mismo “envolver y sumar” en cada extra. Un extra nuevo no reescribe esa lógica; solo declara cuánto cobra.</p>
+</div>
+
+<div class="clase">
+  <h4>ConProyector / ConCafe / ConGrabacion / ConTecnico <span class="tag">Decoradores concretos</span></h4>
+  <p><span class="label">Qué hacen.</span> Cada uno suma un recargo fijo: proyector 15.000, café 8.000, grabación 40.000, técnico 50.000.</p>
+  <p><span class="label">Problema que resuelven.</span> Combinar extras en cualquier orden. <code>new ConCafe(new ConProyector(base))</code> es distinto objeto que al revés, pero el total es la suma: no hace falta una clase por pareja.</p>
+  <p><span class="label">Por qué clases y no un mapa de precios dentro de NodoCowork.</span> Si el precio del café vive en un <code>if ("cafe")</code> de la fachada, cada extra nuevo obliga a editar la fachada. Aquí el extra nuevo es una clase y una línea en el catálogo. Eso es lo que piden en el cambio en vivo de la sustentación.</p>
+</div>
+
+<div class="clase">
+  <h4>EnvolvedorServicio <span class="tag">Soporte</span></h4>
+  <p><span class="label">Qué hace.</span> Interfaz funcional: recibe un <code>ConceptoPrecio</code> y devuelve otro envuelto. En la configuración se usa como <code>ConProyector::new</code>.</p>
+  <p><span class="label">Por qué.</span> El catálogo no debe importar cada clase <code>ConX</code>. Solo guarda “cómo se envuelve” por nombre (<code>proyector</code>, <code>cafe</code>…).</p>
+</div>
+
+<div class="clase">
+  <h4>CatalogoServicios <span class="tag">Soporte</span></h4>
+  <p><span class="label">Qué hace.</span> Recibe la lista de nombres que mandó el cliente y aplica los decoradores en ese orden. Rechaza extra desconocido, vacío o repetido.</p>
+  <p><span class="label">Cómo.</span> Recorre los nombres, busca el envolvedor en un mapa y hace <code>actual = envolvedor.envolver(actual)</code>.</p>
+  <p><span class="label">Por qué no es el Decorator.</span> El patrón es la jerarquía <code>ConceptoPrecio</code> / <code>ExtraServicio</code>. Este catálogo solo elige qué decoradores poner. Sin él, <code>NodoCowork</code> tendría un switch de extras.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>P9 — Strategy (comportamiento)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> la tarifa se cobra distinto según el caso (por hora, por día, membresía, promoción) y debe poder cambiarse.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> un <code>if (modalidad)</code> gigante dentro de crear reserva. Una tarifa de estudiante (el cambio típico de sustentación) obligaría a editar ese método ya probado.</p>
+</div>
+
+<div class="clase">
+  <h4>Tarifa <span class="tag">Estrategia</span></h4>
+  <p><span class="label">Qué hace.</span> Interfaz: <code>nombre()</code> y <code>calcular(espacio, franja)</code>.</p>
+  <p><span class="label">Por qué.</span> Quien cobra (la fachada y PrecioBase) no elige la fórmula. Depende de la abstracción. DIP + OCP.</p>
+</div>
+
+<div class="clase">
+  <h4>TarifaPorHora</h4>
+  <p><span class="label">Qué hace.</span> <code>tarifaHora * minutos / 60</code>. Tres horas de sala: 35.000 × 180 / 60 = 105.000.</p>
+  <p><span class="label">Por qué.</span> Es el cobro del cliente ocasional por horas. Si la fórmula de “hora” cambia (por ejemplo, redondeo hacia arriba), se toca solo esta clase.</p>
+</div>
+
+<div class="clase">
+  <h4>TarifaPorDia</h4>
+  <p><span class="label">Qué hace.</span> Devuelve <code>espacio.getTarifaDia()</code> y no mira los minutos.</p>
+  <p><span class="label">Por qué.</span> El día completo no es “sumar las horas”. La sala día cuesta 200.000 aunque el horario sea de 10 horas. Sin esta clase, alguien multiplicaría tarifaHora × 10 y el precio saldría mal.</p>
+</div>
+
+<div class="clase">
+  <h4>TarifaMembresia</h4>
+  <p><span class="label">Qué hace.</span> Cobra un porcentaje de la tarifa por hora. En la config el porcentaje es 70: el miembro paga el 70 %.</p>
+  <p><span class="label">Cómo.</span> Recibe el porcentaje por constructor. No está quemado 70 dentro de la clase, para poder cambiarlo sin reescribir la fórmula.</p>
+  <p><span class="label">Por qué.</span> El miembro no usa la misma cuenta que el ocasional. Esa variación es exactamente Strategy.</p>
+</div>
+
+<div class="clase">
+  <h4>TarifaPromocion</h4>
+  <p><span class="label">Qué hace.</span> Igual que membresía, con otro porcentaje (80 en la config): paga el 80 % de la tarifa por hora.</p>
+  <p><span class="label">Por qué existe aparte de TarifaMembresia.</span> El enunciado pide membresía y promoción como casos distintos. Si fueran la misma clase con un nombre distinto, no se podría cambiar una sin la otra. Dos estrategias, dos políticas.</p>
+</div>
+
+<div class="clase">
+  <h4>CatalogoTarifas <span class="tag">Soporte</span></h4>
+  <p><span class="label">Qué hace.</span> Tabla <code>tipoCliente|modalidad → Tarifa</code>. Ejemplo: <code>MIEMBRO|HORA</code> → membresía; <code>OCASIONAL|DIA</code> → día; <code>*|PROMOCION</code> → promoción.</p>
+  <p><span class="label">Por qué no es Strategy.</span> Strategy son las clases <code>Tarifa*</code>. El catálogo solo elige cuál estrategia aplicar. Evita el <code>if</code> en la fachada, pero la fórmula sigue viviendo en cada estrategia.</p>
+</div>
+
+<p class="small"><strong>Números para Postman:</strong> SAL-01 miembro 3 h = 73.500 (subtotal). Más extras = 96.500. SAL-01 día = 200.000. ESC-01 promoción 1 h = 6.400.</p>
+
+<!-- ============================================================ -->
+<h2>P10 — Chain of Responsibility (comportamiento)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> antes de crear hay varias validaciones (horario, aforo, disponibilidad, membresía) que pueden variar.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> un método con cuatro <code>if</code> anidados. Reordenar o quitar una regla obliga a editar ese método. No se puede reutilizar “solo horario” en F1.</p>
+</div>
+
+<div class="clase">
+  <h4>ManejadorValidacion <span class="tag">Manejador base</span></h4>
+  <p><span class="label">Qué hace.</span> Guarda el siguiente eslabón. <code>encadenar()</code> permite escribir <code>a.encadenar(b).encadenar(c)</code>. <code>pasarAlSiguiente()</code> continúa o termina si no hay más.</p>
+  <p><span class="label">Cómo.</span> Igual que la guía de comportamiento: el código común de “pasar al siguiente” vive una sola vez. Cada hijo implementa <code>manejar()</code>.</p>
+  <p><span class="label">Por qué.</span> Sin la base, cada validador duplicaría el puntero al siguiente y el if de “¿hay más?”.</p>
+</div>
+
+<div class="clase">
+  <h4>SolicitudValidacion <span class="tag">Petición de la cadena</span></h4>
+  <p><span class="label">Qué hace.</span> Es el objeto que viaja por los eslabones: espacio ya resuelto, franja, asistentes, tipo de cliente, modalidad, nombre y correo.</p>
+  <p><span class="label">Por qué.</span> La cadena no debe parsear JSON ni buscar el espacio. Recibe datos ya normalizados. Cada eslabón lee lo que necesita y no depende de los otros.</p>
+</div>
+
+<div class="clase">
+  <h4>ReglasHorario <span class="tag">Soporte compartido</span></h4>
+  <p><span class="label">Qué hace.</span> Dice si una franja está mal: fecha nula, inicio no anterior a fin, domingo, fuera de apertura/cierre, duración menor al mínimo del espacio. También exige que la modalidad DIA cubra todo el horario del día.</p>
+  <p><span class="label">Por qué no está pegada al validador.</span> F1 (consultar disponibilidad) también necesita esas reglas, pero no debe lanzar excepción: responde <code>disponible: false</code>. Extraer las reglas evita copiar el horario en dos clases. SRP: las reglas no son “un eslabón”; son el conocimiento del horario.</p>
+</div>
+
+<div class="clase">
+  <h4>ValidadorHorario <span class="tag">Eslabón 1</span></h4>
+  <p><span class="label">Qué hace.</span> Si <code>ReglasHorario</code> encuentra un problema, lanza <code>ReglaNegocioException</code> (la web lo vuelve 400). Si no, pasa al siguiente.</p>
+  <p><span class="label">Por qué es el primero.</span> No tiene sentido preguntar aforo o calendario si la hora ni siquiera es válida. El orden se arma en la config, no dentro de esta clase: se podría reordenar sin editarla.</p>
+</div>
+
+<div class="clase">
+  <h4>ValidadorAforo <span class="tag">Eslabón 2</span></h4>
+  <p><span class="label">Qué hace.</span> Rechaza menos de 1 asistente o más que la capacidad del espacio.</p>
+  <p><span class="label">Por qué.</span> El enunciado: una reserva no puede superar la capacidad. Esta clase no sabe de horario ni de membresía. Si el aforo cambia de regla, no se toca el horario.</p>
+</div>
+
+<div class="clase">
+  <h4>ValidadorDisponibilidad <span class="tag">Eslabón 3</span></h4>
+  <p><span class="label">Qué hace.</span> Llama a <code>ConsultaDisponibilidad.exigirLibre</code>: si hay solapamiento o el calendario externo bloquea, lanza <code>ConflictoReservaException</code> (409).</p>
+  <p><span class="label">Por qué.</span> Ocupado no es un error de formato (400): es un conflicto. El eslabón no implementa la consulta; la reutiliza. Así F1 y F2 no duplican “¿está libre?”.</p>
+</div>
+
+<div class="clase">
+  <h4>ValidadorMembresia <span class="tag">Eslabón 4</span></h4>
+  <p><span class="label">Qué hace.</span> Tipo de cliente solo OCASIONAL o MIEMBRO. Modalidad HORA, DIA o PROMOCION. Nombre no vacío. Correo con <code>@</code>. Si es ocasional, exige el mínimo de asistentes del espacio (10 en el auditorio).</p>
+  <p><span class="label">Por qué.</span> Esas reglas son del cliente, no del reloj ni del aforo máximo. Un miembro en el auditorio puede ir con menos de 10 personas; un ocasional no. La diferencia sale de <code>espacio.minimoAsistentesOcasional()</code>, no de un <code>if (auditorio)</code>.</p>
+</div>
+
+<p class="small"><strong>Dónde se arma la cadena:</strong> <code>NodocoworkConfig.cadenaValidacion()</code>. Horario → aforo → disponibilidad → membresía. Cambiar el orden es cambiar esas líneas, no los validadores.</p>
+
+<!-- ============================================================ -->
+<h2>P7 — Proxy (estructural)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> consultar la disponibilidad a un calendario externo es lento y se repite.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> cada GET de disponibilidad y cada POST de reserva dormirían 40 ms y pegarían al “externo”. La misma franja consultada dos veces costaría dos veces.</p>
+  <p><span class="label">Decisión importante:</span> la caché solo guarda la respuesta del calendario externo, no “el espacio está libre”. Las reservas locales se miran siempre en el repositorio. Si se cacheara “libre”, una reserva nueva dejaría la caché mintiendo.</p>
+</div>
+
+<div class="clase">
+  <h4>Calendario <span class="tag">Sujeto</span></h4>
+  <p><span class="label">Qué hace.</span> Interfaz: <code>consultar(codigoEspacio, franja) → ResultadoCalendario</code>.</p>
+  <p><span class="label">Por qué.</span> El resto del dominio (ConsultaDisponibilidad) no debe saber si habla con el externo o con el proxy. DIP: depende de la abstracción. El proxy y el real implementan la misma interfaz: eso es lo que hace al proxy sustituible (LSP).</p>
+</div>
+
+<div class="clase">
+  <h4>CalendarioExterno <span class="tag">Sujeto real</span></h4>
+  <p><span class="label">Qué hace.</span> Simula un sistema ajeno lento. Duerme 40 ms. Bloquea SAL-01 el 24 de diciembre de 2026 de 08:00 a 12:00 (mantenimiento). El resto de franjas las da libres.</p>
+  <p><span class="label">Por qué no se modifica.</span> En un sistema real no controlamos el calendario de otro. El proxy lo envuelve. Si el mantenimiento cambia, se toca solo esta clase de simulación.</p>
+</div>
+
+<div class="clase">
+  <h4>CalendarioProxy <span class="tag">Proxy de caché</span></h4>
+  <p><span class="label">Qué hace.</span> Antes de llamar al real, mira un mapa con clave <code>codigo|fecha|inicio|fin</code>. Si está, responde <code>origen = "cache"</code> sin dormir. Si no, llama al real, guarda y devuelve.</p>
+  <p><span class="label">Cómo se nota en Postman.</span> Primera consulta: <code>origenCalendario: "calendario-externo"</code> y en consola <code>[Proxy] cache miss</code> + <code>[Calendario externo]</code>. Segunda, misma URL: <code>origenCalendario: "cache"</code>.</p>
+  <p><span class="label">Por qué.</span> El enunciado (P7) es exactamente “lento y se repite”. Un proxy de protección no aplica: no hay permisos. Es proxy de caché, como en la guía de estructurales.</p>
+</div>
+
+<div class="clase">
+  <h4>ResultadoCalendario</h4>
+  <p><span class="label">Qué hace.</span> Par <code>libre</code> + <code>origen</code> (externo o cache). No es el patrón; es el valor que viaja.</p>
+</div>
+
+<div class="clase">
+  <h4>ConsultaDisponibilidad <span class="tag">Soporte de F1 y F2</span></h4>
+  <p><span class="label">Qué hace.</span> Junta horario local + reservas locales + calendario (el proxy). <code>consultar()</code> no lanza: arma un ResultadoDisponibilidad para F1. <code>exigirLibre()</code> lanza 409 para la cadena de F2.</p>
+  <p><span class="label">Por qué.</span> Sin esta clase, el validador y el controlador duplicarían tres chequeos. No es Proxy: usa el Calendario (que sí es el proxy).</p>
+</div>
+
+<div class="clase">
+  <h4>ResultadoDisponibilidad</h4>
+  <p><span class="label">Qué hace.</span> Respuesta de F1: código, franja, si está libre, motivo y origen. Fábricas estáticas <code>libre()</code> y <code>ocupado()</code>.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>P11 — State (comportamiento)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> la reserva pasa por pendiente, confirmada, cancelada, finalizada, con transiciones distintas. Una cancelada o finalizada no se confirma ni se paga.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> un <code>String estado</code> y un <code>switch</code> en confirmar, otro en cancelar y otro en pagar. Un estado nuevo obliga a editar los tres métodos de Reserva.</p>
+</div>
+
+<div class="clase">
+  <h4>EstadoReserva <span class="tag">Estado</span></h4>
+  <p><span class="label">Qué hace.</span> Interfaz de todas las acciones que dependen del estado: confirmar, cancelar, validarPago, pagar, nombre y si bloquea la agenda.</p>
+  <p><span class="label">Por qué validarPago y pagar son dos métodos.</span> Hay que preguntar si se puede cobrar ANTES de llamar a la pasarela. Si confirmará y pagar estuvieran mezclados, un pago a una pendiente podría cobrar y luego fallar la transición. Primero se valida; si la pasarela acepta, recién entonces <code>pagar()</code> cambia a FINALIZADA.</p>
+</div>
+
+<div class="clase">
+  <h4>Reserva (parte State) <span class="tag">Contexto</span></h4>
+  <p><span class="label">Qué hace.</span> Guarda el estado actual y le delega confirmar, cancelar, validarPago y pagar. <code>cambiarEstado()</code> lo usan los estados concretos para sustituir el objeto de estado. <code>bloqueaAgenda()</code> pregunta al estado si esta reserva ocupa la franja.</p>
+  <p><span class="label">Por qué Reserva no tiene if de estado.</span> Esa es la definición de State: parece que Reserva cambia de clase. El comportamiento vive en el objeto estado, no en Reserva.</p>
+</div>
+
+<div class="clase">
+  <h4>EstadoPendiente</h4>
+  <p><span class="label">Qué hace.</span> confirmar → Confirmada. cancelar → Cancelada. pagar y validarPago → excepción: “primero confírmela”. Sí bloquea agenda.</p>
+  <p><span class="label">Por qué.</span> Una reserva recién creada no está cobrada ni sellada. Hay que confirmar antes de pasar por la pasarela (regla F4/F5).</p>
+</div>
+
+<div class="clase">
+  <h4>EstadoConfirmada</h4>
+  <p><span class="label">Qué hace.</span> confirmar otra vez → 409 “ya está confirmada”. cancelar → Cancelada. validarPago no hace nada (se puede cobrar). pagar → Finalizada. Sí bloquea agenda.</p>
+  <p><span class="label">Por qué.</span> Es el único estado que acepta el cobro. Si el pago se rechaza, Reserva permanece aquí: pagar() no se llegó a llamar.</p>
+</div>
+
+<div class="clase">
+  <h4>EstadoCancelada</h4>
+  <p><span class="label">Qué hace.</span> Todas las acciones lanzan “una reserva CANCELADA no se puede confirmar ni pagar”. <code>bloqueaAgenda()</code> es false: la franja se libera.</p>
+  <p><span class="label">Por qué.</span> El enunciado lo exige. Si bloqueaAgenda siguiera en true, nadie podría volver a reservar ese hueco.</p>
+</div>
+
+<div class="clase">
+  <h4>EstadoFinalizada</h4>
+  <p><span class="label">Qué hace.</span> Igual que cancelada en las transiciones (todo 409), pero sigue bloqueando la agenda: el espacio se usó, el hueco no se reabre.</p>
+  <p><span class="label">Por qué no es lo mismo que cancelada.</span> Cancelar deshace el compromiso. Finalizar es “ya se cobró y se usó”. Mezclarlas en una sola clase “cerrada” rompería la regla de disponibilidad.</p>
+</div>
+
+<p class="small"><strong>Mapa de transiciones:</strong> PENDIENTE → CONFIRMADA o CANCELADA. CONFIRMADA → CANCELADA o FINALIZADA (solo tras pago aprobado). CANCELADA y FINALIZADA no salen de ahí.</p>
+
+<!-- ============================================================ -->
+<h2>P5 — Adapter (estructural)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> el cobro lo hace una pasarela externa cuyo formato de datos no coincide con el nuestro.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> NodoCowork hablaría en centavos y códigos TC/EF. Si cambia la pasarela, hay que reescribir la fachada. Además el dominio quedaría atado a un proveedor.</p>
+</div>
+
+<div class="clase">
+  <h4>PasarelaPago <span class="tag">Objetivo (interfaz nuestra)</span></h4>
+  <p><span class="label">Qué hace.</span> <code>cobrar(SolicitudPago) → ResultadoPago</code>. Pesos, medio TARJETA/EFECTIVO, referencia, aprobado sí/no.</p>
+  <p><span class="label">Por qué.</span> El dominio de reservas define cómo quiere cobrar. No define cómo habla el banco. DIP.</p>
+</div>
+
+<div class="clase">
+  <h4>SolicitudPago y ResultadoPago</h4>
+  <p><span class="label">Qué hacen.</span> Los objetos de nuestro modelo: id de reserva, monto en pesos, medio, referencia; y luego aprobado, referencia, detalle.</p>
+  <p><span class="label">Por qué.</span> Sin ellos, el adaptador recibiría cuatro parámetros sueltos y devolvería un String. El formato propio tiene que existir para poder traducirlo.</p>
+</div>
+
+<div class="clase">
+  <h4>PasarelaLegacy <span class="tag">Adaptee (la ajena)</span></h4>
+  <p><span class="label">Qué hace.</span> <code>ejecutar(referencia, centavos, medioCodigo)</code> devuelve <code>APROBADO|ref</code> o <code>RECHAZADO</code>. Rechaza si la referencia es vacía, es FALLA o termina en 000.</p>
+  <p><span class="label">Por qué no se cambia.</span> Simula un SDK que no controlamos. El Adapter existe precisamente porque esta clase no se parece a PasarelaPago. Si la modificáramos para que reciba pesos, el patrón sobraría y el ejercicio perdería sentido.</p>
+</div>
+
+<div class="clase">
+  <h4>AdaptadorPasarela <span class="tag">Adapter</span></h4>
+  <p><span class="label">Qué hace.</span> Implementa PasarelaPago. Traduce pesos × 100 a centavos, TARJETA→TC, EFECTIVO→EF. Llama a legacy. Si la respuesta empieza por APROBADO, arma ResultadoPago(true…). Si no, false.</p>
+  <p><span class="label">Cómo se nota.</span> En consola: <code>[Adaptador] pesos 96500 -> centavos 9650000, medio TARJETA -> TC</code> y luego <code>[Pasarela externa] cobro ...</code>.</p>
+  <p><span class="label">Por qué.</span> Encapsula la traducción. NodoCowork nunca ve centavos. Cambiar de pasarela es escribir otro adaptador que implemente PasarelaPago, sin tocar F5.</p>
+</div>
+
+<div class="clase">
+  <h4>PagoRechazadoException</h4>
+  <p><span class="label">Qué hace.</span> Se lanza cuando ResultadoPago no está aprobado. La web la vuelve 400. La reserva sigue CONFIRMADA.</p>
+  <p><span class="label">Por qué no es 409.</span> 409 es “la transición no está permitida”. Aquí la transición sí estaba permitida; quien rechazó fue la pasarela. Es un error de la operación de cobro, no del estado.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>P12 — Observer (comportamiento)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> varias partes deben enterarse cuando una reserva cambia (resumen, administrador, correo simulado). F6 se alimenta de esos avisos.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> NodoCowork llamaría a mano a resumen.sumar(), System.out del admin y el correo. Cada observador nuevo obliga a editar la fachada. El resumen recorriendo la lista de reservas duplicaría lógica y no cumpliría “alimentado por los avisos”.</p>
+</div>
+
+<div class="clase">
+  <h4>ObservadorReserva <span class="tag">Observador</span></h4>
+  <p><span class="label">Qué hace.</span> Un método: <code>actualizar(EventoReserva)</code>.</p>
+  <p><span class="label">Por qué tan chica.</span> ISP. Nadie está obligado a implementar “enviarCorreo” o “sumarIngresos”. Cada observador hace una sola cosa con el evento.</p>
+</div>
+
+<div class="clase">
+  <h4>TipoEvento y EventoReserva</h4>
+  <p><span class="label">Qué hacen.</span> El enum es CREADA, CONFIRMADA, CANCELADA, FINALIZADA. El evento copia del Reserva id, correo, descripción, total y estado, más el tipo.</p>
+  <p><span class="label">Por qué no se pasa Reserva viva.</span> El observador no debe poder llamar confirmar() sobre el objeto que está recorriendo la lista de avisos. Recibe un recorte inmutable de datos.</p>
+</div>
+
+<div class="clase">
+  <h4>ResumenOperaciones <span class="tag">Observador concreto — F6</span></h4>
+  <p><span class="label">Qué hace.</span> Cuenta creadas, confirmadas, canceladas, finalizadas. Suma ingresos solo en FINALIZADA (pago aceptado). <code>snapshot()</code> es lo que lee GET /api/resumen.</p>
+  <p><span class="label">Por qué no recorre el repositorio.</span> El enunciado: el resumen se alimenta de los avisos. Una cancelada no suma ingresos. Una pagada sí. Eso sale del tipo de evento, no de un recuento posterior que podría equivocarse de estado.</p>
+</div>
+
+<div class="clase">
+  <h4>AvisoAdministrador</h4>
+  <p><span class="label">Qué hace.</span> Imprime en la consola del servidor <code>[Administrador] Reserva NC-1 ahora esta CONFIRMADA...</code>.</p>
+  <p><span class="label">Por qué.</span> Simula el aviso a quien administra NodoCowork. En producción sería un panel o un log; aquí basta la consola para la demostración.</p>
+</div>
+
+<div class="clase">
+  <h4>CorreoSimulado</h4>
+  <p><span class="label">Qué hace.</span> Imprime <code>[Correo] Para ana@correo.com: tu reserva NC-1 quedo PENDIENTE.</code>. No abre SMTP.</p>
+  <p><span class="label">Por qué.</span> El enunciado pide un correo simulado. Si mandara correo de verdad, el dominio dependería de internet y de una librería. La simulación cumple el observer sin salir de Java puro.</p>
+</div>
+
+<p class="small"><strong>Quién notifica:</strong> NodoCowork, después de crear / confirmar / cancelar / pagar con éxito. Los tres observadores se suscriben en la configuración. El mismo ResumenOperaciones que se suscribe es el bean que lee el controlador de resumen (una sola instancia).</p>
+
+<!-- ============================================================ -->
+<h2>P6 — Facade (estructural)</h2>
+<div class="aviso">
+  <p><span class="label">Problema del enunciado:</span> el cliente de la API no debe conocer disponibilidad, tarifa, validación, pago ni avisos.</p>
+  <p><span class="label">Qué pasaría sin el patrón:</span> el controlador armaría la cadena, elegiría la tarifa, aplicaría extras, llamaría a la pasarela y avisaría a los observers. Toda la lógica de negocio se iría a la capa web (lo que la rúbrica penaliza).</p>
+</div>
+
+<div class="clase">
+  <h4>NodoCowork <span class="tag">Fachada</span></h4>
+  <p><span class="label">Qué hace.</span> Es el único objeto que usa la capa web. Expone: listar espacios, consultar disponibilidad, crear reserva, buscar, confirmar, cancelar, pagar, resumen, registrar espacio y suscribir observadores.</p>
+  <p><span class="label">Cómo crea una reserva (colaboración de patrones).</span>
+    1. Busca el espacio en el catálogo (producto del Factory Method).<br>
+    2. Normaliza tipo y modalidad.<br>
+    3. Pasa la solicitud por la cadena (P10).<br>
+    4. Elige la Tarifa (P9) y arma PrecioBase.<br>
+    5. Aplica Decorators (P4).<br>
+    6. Pide el id al Singleton (P3).<br>
+    7. Construye con el Builder (P1).<br>
+    8. Guarda y notifica Observer CREADA (P12).<br>
+    El estado inicial Pendiente es State (P11). El proxy (P7) ya se usó dentro de la cadena. El Adapter (P5) entra en pagar(), no en crear.
+  </p>
+  <p><span class="label">Cómo paga.</span> Busca la reserva → <code>validarQuePuedePagar()</code> (State) → cobra con PasarelaPago (Adapter) → si rechazan, excepción y no cambia estado → si aceptan, guarda referencia, <code>pagar()</code> (State a FINALIZADA), notifica Observer.</p>
+  <p><span class="label">Por qué.</span> Los controladores quedan en 3–6 líneas. El dominio se puede probar en consola sin Spring, como pide la guía “de la consola a Spring Boot”. Facade no reemplaza a los otros patrones: los orquesta.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>Clases de soporte del dominio (no son un patrón GoF)</h2>
+<p>Hacen falta para que los patrones tengan con qué trabajar. No las cuente como “el patrón X”, pero sí debe poder explicarlas.</p>
+
+<div class="clase">
+  <h4>Franja</h4>
+  <p><span class="label">Qué hace.</span> Fecha + inicio + fin. Calcula minutos. <code>seSolapaCon</code>: mismo día e intervalos que se cruzan. Si solo se tocan en el borde (11:00 y 11:00) no chocan.</p>
+  <p><span class="label">Por qué.</span> Horario, proxy, repositorio y reserva hablan de la misma idea de “hueco”. Sin esta clase, esa lógica se copiaría en cuatro sitios.</p>
+</div>
+
+<div class="clase">
+  <h4>DatosReserva</h4>
+  <p><span class="label">Qué hace.</span> Los datos crudos con los que se pide una reserva, todavía sin validar. Es el objeto que la fachada recibe desde el DTO web.</p>
+  <p><span class="label">Por qué.</span> El dominio no debe conocer <code>ReservaSolicitud</code> de la capa web. DatosReserva es el contrato interno. Así el dominio se puede usar desde un App.java de consola.</p>
+</div>
+
+<div class="clase">
+  <h4>CatalogoEspacios</h4>
+  <p><span class="label">Qué hace.</span> Mapa en memoria código → Espacio. Registrar, buscar (404 si no está), listar.</p>
+  <p><span class="label">Por qué.</span> No es Factory: no crea tipos. Solo guarda los productos que ya creó la fábrica. F1 lista este catálogo.</p>
+</div>
+
+<div class="clase">
+  <h4>RepositorioReservas</h4>
+  <p><span class="label">Qué hace.</span> Mapa id → Reserva. Guardar, buscar, preguntar si hay solapamiento (recorre reservas cuyo estado bloquea agenda).</p>
+  <p><span class="label">Por qué.</span> El enunciado pide persistencia en memoria. No hay JPA. El dominio define el repositorio aquí; si hubiera bonus de base de datos, esta clase se volvería una interfaz y la implementación H2 viviría fuera.</p>
+</div>
+
+<div class="clase">
+  <h4>ReglaNegocioException → HTTP 400</h4>
+  <p>Horario inválido, aforo, tipo de cliente, extra desconocido, medio de pago, JSON de negocio mal usado. Culpa del cliente, se corrige cambiando la petición.</p>
+</div>
+<div class="clase">
+  <h4>RecursoNoEncontradoException → HTTP 404</h4>
+  <p>Espacio o reserva que no existen.</p>
+</div>
+<div class="clase">
+  <h4>ConflictoReservaException → HTTP 409</h4>
+  <p>Franja ocupada o bloqueada por el calendario externo. El recurso existe, pero no se puede usar en ese momento.</p>
+</div>
+<div class="clase">
+  <h4>TransicionInvalidaException → HTTP 409</h4>
+  <p>Confirmar una finalizada, pagar una pendiente, etc. Conflicto de estado, no “no encontrado”.</p>
+</div>
+<div class="clase">
+  <h4>PagoRechazadoException → HTTP 400</h4>
+  <p>La pasarela dijo RECHAZADO. La reserva no cambia.</p>
+</div>
+<p class="small">El dominio lanza estas excepciones y no conoce HTTP. Eso es SRP: el código de estado vive en ManejadorErrores.</p>
+
+<!-- ============================================================ -->
+<h2>Capa web (no son patrones GoF)</h2>
+<p>Spring llama a estas clases. No contienen reglas de negocio. Traducen HTTP ↔ Java.</p>
+
+<div class="clase">
+  <h4>ProblemaApplication</h4>
+  <p>Clase que generó Initializr. <code>main</code> arranca Spring y Tomcat. <code>@SpringBootApplication</code> escanea este paquete y los subpaquetes. No se toca.</p>
+</div>
+
+<div class="clase">
+  <h4>NodocoworkConfig <span class="tag web">config</span></h4>
+  <p><span class="label">Qué hace.</span> El ensamblaje: crea beans (repositorio, proxy, cadena, tarifas, extras, adaptador, observadores, fachada). Aquí, y no en el dominio, se publican los 4 espacios de ejemplo y se suscriben los observers.</p>
+  <p><span class="label">Por qué.</span> El enunciado: datos de ejemplo en la clase de configuración, no dentro del dominio. Además, el cambio en vivo (un extra, una tarifa) es “una clase nueva + una línea aquí”.</p>
+  <p><span class="label">Composición vs agregación en esta clase.</span> Config hace <code>new</code> de casi todo (composición desde el punto de vista de Spring). La fachada recibe las piezas por constructor (agregación): NodoCowork no crea la pasarela ni la cadena.</p>
+</div>
+
+<div class="clase">
+  <h4>EspacioController</h4>
+  <p>GET /api/espacios y GET /api/espacios/{codigo}/disponibilidad. Convierte a EspacioDto y DisponibilidadDto. Cero reglas.</p>
+</div>
+<div class="clase">
+  <h4>ReservaController</h4>
+  <p>POST crear (201 + Location), GET por id, POST confirmar, cancelar y pago. Llama a NodoCowork. El cuerpo JSON entra como ReservaSolicitud o PagoSolicitud.</p>
+</div>
+<div class="clase">
+  <h4>ResumenController</h4>
+  <p>GET /api/resumen. Lee el snapshot del observer. Si el resumen no estuviera suscrito, esta ruta daría siempre ceros: por eso el bean es el mismo objeto.</p>
+</div>
+<div class="clase">
+  <h4>ManejadorErrores</h4>
+  <p>@RestControllerAdvice. Traduce excepciones del dominio a {"error": "..."} con 400, 404, 409 o 500. También cubre JSON mal formado y parámetros faltantes (Spring), para que Postman siempre vea el mismo formato.</p>
+</div>
+<div class="clase">
+  <h4>DTOs</h4>
+  <p><code>EspacioDto</code>, <code>DisponibilidadDto</code>, <code>ReservaSolicitud</code>, <code>ReservaDto</code>, <code>PagoSolicitud</code>, <code>ResumenDto</code>. Contrato público JSON. No se devuelve Reserva del dominio: si mañana Reserva gana un campo interno, el JSON de los clientes no cambia solo.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>Guía de lectura: un patrón por sesión de estudio</h2>
+<table>
+  <tr><th>Orden sugerido</th><th>Abra estas clases juntas</th><th>Pregunta que debe poder responder</th></tr>
+  <tr><td>1. Factory Method</td><td>CreadorEspacio + las 3 hijas + Espacio + las 3 hijas</td><td>¿Dónde está el new de Auditorio? ¿Qué toco para un tipo “cabina”?</td></tr>
+  <tr><td>2. Singleton</td><td>ParametrosNodo</td><td>¿Por qué el constructor es privado? ¿Qué se rompe con dos instancias?</td></tr>
+  <tr><td>3. Strategy</td><td>Tarifa + 4 concretas + CatalogoTarifas</td><td>¿Dónde está el 70 %? ¿Cómo agrego tarifa estudiante 20 % off?</td></tr>
+  <tr><td>4. Decorator</td><td>ConceptoPrecio, PrecioBase, ExtraServicio, ConCafe, CatalogoServicios</td><td>¿Cómo queda el total con proyector y café? ¿Dónde agrego impresión?</td></tr>
+  <tr><td>5. Chain</td><td>ManejadorValidacion + 4 validadores + NodocoworkConfig (el encadenar)</td><td>¿Qué pasa si quito ValidadorAforo? ¿El orden está en la clase o en la config?</td></tr>
+  <tr><td>6. Proxy</td><td>Calendario, Externo, Proxy</td><td>¿Por qué no cacheo “disponible”? ¿Cómo se ve el cache miss?</td></tr>
+  <tr><td>7. Builder + State</td><td>ReservaBuilder, Reserva, los 4 estados</td><td>¿Quién hace new EstadoPendiente? ¿Por qué pagar tiene dos pasos?</td></tr>
+  <tr><td>8. Adapter</td><td>PasarelaPago, Legacy, AdaptadorPasarela</td><td>¿Quién convierte pesos a centavos? ¿Por qué FALLA no cambia el estado?</td></tr>
+  <tr><td>9. Observer</td><td>ObservadorReserva, Resumen, Aviso, Correo, NodoCowork.notificar</td><td>¿De dónde salen los ingresos del resumen?</td></tr>
+  <tr><td>10. Facade + web</td><td>NodoCowork, 3 controllers, ManejadorErrores, Config</td><td>¿El controlador sabe que existe Decorator? (No.)</td></tr>
+</table>
+
+<h2>SOLID, atado a clases concretas</h2>
+<table>
+  <tr><th>Principio</th><th>Dónde abrirlo en el código</th></tr>
+  <tr><td>SRP — una razón para cambiar</td><td>Reserva no calcula precio ni envía correo. ValidadorAforo no mira el domingo. ManejadorErrores no reserva. PrecioBase no conoce HTTP.</td></tr>
+  <tr><td>OCP — extender sin modificar</td><td>ConImpresion + una línea en catalogoServicios(). TarifaEstudiante + una entrada en CatalogoTarifas. CreadorCabina + una línea en la config. NodoCowork no se edita.</td></tr>
+  <tr><td>LSP — sustituible</td><td>Auditorio se usa como Espacio. CalendarioProxy se usa como Calendario. EstadoCancelada se usa como EstadoReserva (lanza la excepción del contrato, no hace otra cosa rara). ExtraServicio se usa como ConceptoPrecio.</td></tr>
+  <tr><td>ISP — interfaces chicas</td><td>Calendario solo consulta. PasarelaPago solo cobra. ObservadorReserva solo actualizar. Tarifa solo calcular. ConceptoPrecio solo descripcion y precio. Nadie implementa métodos vacíos.</td></tr>
+  <tr><td>DIP — depender de abstracciones</td><td>NodoCowork(PasarelaPago, Calendario, ManejadorValidacion…). Los controllers dependen de NodoCowork. Las concretas se inyectan en NodocoworkConfig.</td></tr>
+</table>
+
+<h2>Qué no es un patrón en este proyecto</h2>
+<ul>
+  <li><code>@Service</code> o un bean de Spring no cuenta como Singleton ni como Facade. El Singleton está escrito a mano en ParametrosNodo. La fachada es la clase NodoCowork.</li>
+  <li>CatalogoTarifas y CatalogoServicios no son Abstract Factory. Abstract Factory crea familias de productos relacionados. Aquí solo hay un mapa de estrategias o de decoradores.</li>
+  <li>ResumenOperaciones no es Singleton. Es un bean compartido porque Spring lo crea una vez; el patrón Observer es la suscripción, no el “una instancia”.</li>
+  <li>No hay Composite, Template Method, Command ni Memento. El enunciado los marca extra y no se forzaron.</li>
+</ul>
+
+<p class="small">Archivo generado para estudiar el código de <code>Problema_A/problema</code>. Si el código cambia, este PDF hay que regenerarlo: debe coincidir con las clases reales.</p>
+
+</body>
+</html>

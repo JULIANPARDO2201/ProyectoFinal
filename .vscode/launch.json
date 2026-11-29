@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-ProblemaApplication<problema>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.problemaa.problema.ProblemaApplication",
+            "projectName": "problema",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

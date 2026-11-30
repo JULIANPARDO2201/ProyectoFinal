@@ -1,6 +1,6 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.NodoCowork;
+import com.problemaa.problema.dominio.facade.NodoCowork;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -1,7 +1,7 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.NodoCowork;
-import com.problemaa.problema.dominio.Reserva;
+import com.problemaa.problema.dominio.facade.NodoCowork;
+import com.problemaa.problema.dominio.state.Reserva;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

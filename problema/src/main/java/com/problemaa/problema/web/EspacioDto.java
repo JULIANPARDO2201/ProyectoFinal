@@ -1,6 +1,6 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.Espacio;
+import com.problemaa.problema.dominio.factorymethod.Espacio;
 
 public record EspacioDto(
         String codigo,

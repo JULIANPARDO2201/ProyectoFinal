@@ -1,6 +1,6 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.NodoCowork;
+import com.problemaa.problema.dominio.facade.NodoCowork;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;

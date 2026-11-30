@@ -1,6 +1,6 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.ResumenOperaciones;
+import com.problemaa.problema.dominio.observer.ResumenOperaciones;
 
 public record ResumenDto(
         int reservasCreadas,

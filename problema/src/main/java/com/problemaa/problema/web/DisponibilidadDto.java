@@ -1,6 +1,6 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.ResultadoDisponibilidad;
+import com.problemaa.problema.dominio.soporte.ResultadoDisponibilidad;
 import java.time.LocalDate;
 import java.time.LocalTime;
 

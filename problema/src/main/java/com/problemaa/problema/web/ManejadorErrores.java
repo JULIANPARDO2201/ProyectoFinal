@@ -1,10 +1,10 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.ConflictoReservaException;
-import com.problemaa.problema.dominio.PagoRechazadoException;
-import com.problemaa.problema.dominio.RecursoNoEncontradoException;
-import com.problemaa.problema.dominio.ReglaNegocioException;
-import com.problemaa.problema.dominio.TransicionInvalidaException;
+import com.problemaa.problema.dominio.soporte.ConflictoReservaException;
+import com.problemaa.problema.dominio.soporte.PagoRechazadoException;
+import com.problemaa.problema.dominio.soporte.RecursoNoEncontradoException;
+import com.problemaa.problema.dominio.soporte.ReglaNegocioException;
+import com.problemaa.problema.dominio.soporte.TransicionInvalidaException;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

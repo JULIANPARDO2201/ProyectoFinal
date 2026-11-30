@@ -1,6 +1,6 @@
 package com.problemaa.problema.web;
 
-import com.problemaa.problema.dominio.Reserva;
+import com.problemaa.problema.dominio.state.Reserva;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;

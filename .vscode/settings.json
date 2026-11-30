@@ -1,3 +1,10 @@
 {
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "folder-color.pathColors": [
+        {
+            "folderPath": "Problema_A/problema/src/main/java/com/problemaa/problema/dominio/adapter/",
+            "isFolderOnly": true,
+            "color": "foldercolorizer.color_00d7ff"
+        }
+    ]
 }

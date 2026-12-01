@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NodoCowork — Capa web clase por clase</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  body {
+    font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #1a1a1a;
+    margin: 0;
+  }
+  h1 { font-size: 20pt; margin: 0 0 4px 0; color: #0b3d5c; }
+  h2 {
+    font-size: 13.5pt;
+    color: #0b3d5c;
+    border-bottom: 2px solid #0b3d5c;
+    padding-bottom: 3px;
+    margin-top: 22px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11.5pt;
+    color: #145c8a;
+    margin: 14px 0 6px 0;
+    page-break-after: avoid;
+  }
+  .subtitle { font-size: 11.5pt; color: #444; margin-bottom: 8px; }
+  .meta { font-size: 9.5pt; color: #555; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 9.3pt; }
+  th, td { border: 1px solid #bbb; padding: 5px 7px; vertical-align: top; }
+  th { background: #e8f1f6; text-align: left; }
+  tr { page-break-inside: avoid; }
+  .clase {
+    border: 1px solid #cfd8dc;
+    border-left: 5px solid #1e8449;
+    padding: 8px 10px;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+    background: #f7fbf8;
+  }
+  .clase h3 { margin-top: 0; color: #1e8449; }
+  .tag {
+    display: inline-block;
+    font-size: 8pt;
+    background: #1e8449;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-right: 4px;
+  }
+  .tag.dto { background: #145c8a; }
+  .tag.err { background: #a04000; }
+  .label { font-weight: bold; color: #0b3d5c; }
+  p { margin: 4px 0 6px 0; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  .aviso {
+    background: #fff6e5;
+    border: 1px solid #e0c070;
+    padding: 8px 10px;
+    margin: 8px 0 14px 0;
+  }
+  .flujo {
+    background: #eef6fb;
+    border: 1px solid #a8c8dc;
+    padding: 8px 10px;
+    margin: 8px 0 14px 0;
+  }
+  code {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 9pt;
+    background: #eee;
+    padding: 0 3px;
+  }
+  pre {
+    background: #f4f4f4;
+    border: 1px solid #ddd;
+    padding: 8px;
+    font-size: 8.8pt;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+  .small { font-size: 9pt; color: #444; }
+</style>
+</head>
+<body>
+
+<h1>NodoCowork — Capa web</h1>
+<div class="subtitle">Explicación clase por clase: qué hace, cómo y por qué</div>
+<div class="meta">
+  Paquete <code>com.problemaa.problema.web</code>. Aquí vive todo lo que habla HTTP/JSON.
+  El dominio (<code>dominio</code>) no importa Spring. La web solo traduce peticiones y respuestas;
+  las reglas de negocio están en <code>NodoCowork</code> y en los patrones.
+</div>
+
+<h2>1. Para qué existe la capa web</h2>
+<div class="aviso">
+  <p>En la guía de la cafetería el dominio se prueba en consola. La web es la <strong>puerta de entrada</strong>
+  para Postman o <code>curl</code>. Su trabajo es uno solo:</p>
+  <p><strong>HTTP JSON → llamada a NodoCowork → HTTP JSON</strong></p>
+  <p>Si un controlador empieza a calcular tarifas, validar aforo o decidir estados, la rúbrica lo penaliza:
+  esa lógica pertenece al dominio.</p>
+</div>
+
+<div class="flujo">
+  <p><span class="label">Recorrido de una petición:</span></p>
+  <ol>
+    <li>Postman envía <code>POST /api/reservas</code> con un JSON.</li>
+    <li>Spring encuentra el método en <code>ReservaController</code> (por las anotaciones).</li>
+    <li>Convierte el JSON en <code>ReservaSolicitud</code> (DTO de entrada).</li>
+    <li>El controlador llama a <code>nodo.crearReserva(...)</code>.</li>
+    <li>El dominio aplica patrones y reglas; devuelve un <code>Reserva</code>.</li>
+    <li>El controlador lo convierte en <code>ReservaDto</code> y Spring lo serializa a JSON.</li>
+    <li>Si algo falla, el dominio lanza una excepción y <code>ManejadorErrores</code> responde 400/404/409.</li>
+  </ol>
+</div>
+
+<table>
+  <tr><th>Grupo</th><th>Clases</th><th>Rol</th></tr>
+  <tr><td>Controladores</td><td>EspacioController, ReservaController, ResumenController</td><td>Atienden rutas HTTP</td></tr>
+  <tr><td>DTO de entrada</td><td>ReservaSolicitud, PagoSolicitud</td><td>Forma del JSON que llega</td></tr>
+  <tr><td>DTO de salida</td><td>EspacioDto, DisponibilidadDto, ReservaDto, ResumenDto</td><td>Forma del JSON que sale</td></tr>
+  <tr><td>Errores</td><td>ManejadorErrores</td><td>Excepción del dominio → código HTTP + JSON</td></tr>
+</table>
+
+<h2>2. Anotaciones de Spring que verás</h2>
+<table>
+  <tr><th>Anotación</th><th>Dónde</th><th>Qué significa</th></tr>
+  <tr><td><code>@RestController</code></td><td>Controlador</td><td>Esta clase atiende HTTP; lo que devuelve el método es el cuerpo de la respuesta (JSON si es un objeto).</td></tr>
+  <tr><td><code>@RequestMapping("/api/...")</code></td><td>Clase</td><td>Prefijo común de todas las rutas de ese controlador.</td></tr>
+  <tr><td><code>@GetMapping</code></td><td>Método</td><td>Atiende GET (leer).</td></tr>
+  <tr><td><code>@PostMapping</code></td><td>Método</td><td>Atiende POST (crear o una acción).</td></tr>
+  <tr><td><code>@PathVariable</code></td><td>Parámetro</td><td>Toma un valor de la ruta, como <code>{id}</code> o <code>{codigo}</code>.</td></tr>
+  <tr><td><code>@RequestParam</code></td><td>Parámetro</td><td>Toma un valor de la query: <code>?fecha=...&amp;inicio=...</code>.</td></tr>
+  <tr><td><code>@RequestBody</code></td><td>Parámetro</td><td>Convierte el JSON del cuerpo en un objeto Java.</td></tr>
+  <tr><td><code>@RestControllerAdvice</code></td><td>ManejadorErrores</td><td>Vigila a todos los controladores; si escapa una excepción, la atiende aquí.</td></tr>
+  <tr><td><code>@ExceptionHandler</code></td><td>Método</td><td>Este método responde cuando se lanza esa excepción concreta.</td></tr>
+</table>
+
+<p class="small">La inyección de dependencias: el constructor pide <code>NodoCowork</code> y Spring le entrega el bean creado en <code>NodocoworkConfig</code>. El controlador <strong>nunca</strong> hace <code>new NodoCowork(...)</code>.</p>
+
+<!-- ===================== CONTROLADORES ===================== -->
+<h2>3. Controladores</h2>
+
+<div class="clase">
+  <h3>EspacioController <span class="tag">Controlador</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/EspacioController.java</code></p>
+  <p><span class="label">Rutas:</span> <code>GET /api/espacios</code> y <code>GET /api/espacios/{codigo}/disponibilidad</code></p>
+
+  <p><span class="label">Qué hace.</span> Expone la funcionalidad F1: listar espacios y preguntar si uno está libre en una franja.</p>
+
+  <p><span class="label">Cómo.</span></p>
+  <ul>
+    <li>Guarda una referencia a <code>NodoCowork</code> recibida por el constructor.</li>
+    <li><code>listar()</code>: llama <code>nodo.listarEspacios()</code>, convierte cada <code>Espacio</code> del dominio en <code>EspacioDto</code> con <code>EspacioDto::desde</code>, y Spring serializa la lista a JSON.</li>
+    <li><code>disponibilidad(...)</code>: lee <code>codigo</code> de la ruta y <code>fecha</code>, <code>inicio</code>, <code>fin</code> de la query. Llama a <code>nodo.consultarDisponibilidad(...)</code> y envuelve el resultado en <code>DisponibilidadDto</code>.</li>
+  </ul>
+
+  <p><span class="label">Por qué existe.</span> Alguien tiene que mapear HTTP a métodos Java. Si el listado estuviera en el dominio, el dominio tendría que conocer anotaciones de Spring (prohibido). Si la conversión a JSON estuviera a mano con strings, sería frágil. Este controlador es delgado a propósito: no decide tarifas ni disponibilidad; solo traduce.</p>
+
+  <p><span class="label">Qué no hace.</span> No mira el calendario, no calcula precios, no valida el domingo. Eso lo hace el dominio (Proxy, cadena, Singleton…).</p>
+
+  <p><span class="label">Ejemplo Postman.</span></p>
+  <pre>GET http://localhost:8080/api/espacios
+GET http://localhost:8080/api/espacios/SAL-01/disponibilidad?fecha=2026-12-01&amp;inicio=09:00&amp;fin=12:00</pre>
+</div>
+
+<div class="clase">
+  <h3>ReservaController <span class="tag">Controlador</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/ReservaController.java</code></p>
+  <p><span class="label">Rutas:</span></p>
+  <ul>
+    <li><code>POST /api/reservas</code> — F2 crear</li>
+    <li><code>GET /api/reservas/{id}</code> — F3 consultar</li>
+    <li><code>POST /api/reservas/{id}/confirmar</code> — F4</li>
+    <li><code>POST /api/reservas/{id}/cancelar</code> — F4</li>
+    <li><code>POST /api/reservas/{id}/pago</code> — F5</li>
+  </ul>
+
+  <p><span class="label">Qué hace.</span> Es la puerta de las operaciones sobre reservas. Cada método tiene pocas líneas: recibe datos HTTP, llama a la fachada, devuelve un DTO.</p>
+
+  <p><span class="label">Cómo, método por método.</span></p>
+  <ul>
+    <li><code>crear</code>: Spring convierte el cuerpo JSON en <code>ReservaSolicitud</code>. Se llama <code>solicitud.aDatos()</code> para pasar al dominio un <code>DatosReserva</code> (el dominio no conoce el DTO web). Luego <code>nodo.crearReserva(...)</code>. La respuesta es <strong>201 Created</strong> con cabecera <code>Location: /api/reservas/NC-1</code>, no un 200 genérico: se acaba de crear un recurso.</li>
+    <li><code>consultar</code>: toma el <code>id</code> de la ruta, busca en el dominio, convierte a <code>ReservaDto</code>.</li>
+    <li><code>confirmar</code> / <code>cancelar</code>: delegan en <code>nodo.confirmar(id)</code> o <code>cancelar(id)</code>. El patrón State vive dentro; el controlador no pregunta “¿está pendiente?”.</li>
+    <li><code>pagar</code>: lee <code>PagoSolicitud</code> (<code>medio</code> y <code>referencia</code>) y llama <code>nodo.pagar(...)</code>. El Adapter y el State trabajan dentro de la fachada.</li>
+  </ul>
+
+  <p><span class="label">Por qué existe.</span> Agrupa todas las rutas de reservas en un solo lugar (SRP de la capa web: “traducir operaciones de reserva”). Separarlo de espacios y del resumen evita un controlador gigante.</p>
+
+  <p><span class="label">Por qué usa ResponseEntity solo en crear.</span> En crear necesitamos el código 201 y la cabecera Location. En el resto basta devolver el DTO: Spring responde 200 por defecto.</p>
+
+  <p><span class="label">Qué pasa si falla.</span> El método no tiene <code>try/catch</code>. Si el dominio lanza, por ejemplo, <code>ConflictoReservaException</code>, Spring la lleva a <code>ManejadorErrores</code>. Así el controlador no se ensucia con códigos HTTP.</p>
+</div>
+
+<div class="clase">
+  <h3>ResumenController <span class="tag">Controlador</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/ResumenController.java</code></p>
+  <p><span class="label">Ruta:</span> <code>GET /api/resumen</code> (F6)</p>
+
+  <p><span class="label">Qué hace.</span> Devuelve las cifras acumuladas: reservas creadas, confirmadas, canceladas, finalizadas e ingresos.</p>
+
+  <p><span class="label">Cómo.</span> Llama <code>nodo.resumen()</code>, que lee el <code>Snapshot</code> del observador <code>ResumenOperaciones</code>, y lo convierte a <code>ResumenDto</code>.</p>
+
+  <p><span class="label">Por qué existe.</span> F6 debe alimentarse de los avisos del Observer, no de un recorrido inventado en el controlador. Este controlador solo expone esa foto. Si el resumen no estuviera suscrito en la configuración, esta ruta daría siempre ceros: el bug estaría en el ensamblaje, no aquí.</p>
+
+  <p><span class="label">Por qué no calcula ingresos.</span> Sumar totales es responsabilidad del observador. Si el controlador sumara, duplicaría lógica y rompería “alimentado por los avisos”.</p>
+</div>
+
+<!-- ===================== DTOs ENTRADA ===================== -->
+<h2>4. DTO de entrada (lo que llega)</h2>
+<div class="aviso">
+  <p>Un <strong>DTO</strong> (Data Transfer Object) es una clase hecha solo para viajar por la red.
+  Spring convierte JSON ↔ record usando los nombres de los campos. Por eso las claves del JSON
+  deben coincidir con los nombres del record (<code>codigoEspacio</code>, <code>tipoCliente</code>…).</p>
+</div>
+
+<div class="clase">
+  <h3>ReservaSolicitud <span class="tag dto">DTO entrada</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/ReservaSolicitud.java</code></p>
+  <p><span class="label">Se usa en:</span> <code>POST /api/reservas</code></p>
+
+  <p><span class="label">Qué hace.</span> Describe el JSON que manda el cliente para crear una reserva: espacio, fechas, asistentes, servicios, notas, cliente, tipo y modalidad.</p>
+
+  <p><span class="label">Cómo.</span> Es un <code>record</code> (inmutable). El constructor compacto convierte <code>servicios</code> o <code>notas</code> nulos en lista vacía / texto vacío, para que el dominio no tenga que preocuparse por <code>null</code>. El método <code>aDatos()</code> construye un <code>DatosReserva</code> del dominio.</p>
+
+  <p><span class="label">Por qué no se pasa el DTO al dominio.</span> El dominio debe poder usarse sin Spring y sin saber de JSON. <code>DatosReserva</code> es el contrato interno. Si mañana el JSON cambia de nombre una clave, solo se toca <code>aDatos()</code>, no toda la fachada.</p>
+
+  <p><span class="label">Por qué servicios y notas pueden omitirse.</span> Son opcionales en el Builder. Si el cliente no manda <code>"servicios"</code>, Jackson pondría <code>null</code>; el constructor compacto lo evita.</p>
+
+  <pre>{
+  "codigoEspacio": "SAL-01",
+  "fecha": "2026-12-01",
+  "inicio": "09:00",
+  "fin": "12:00",
+  "asistentes": 4,
+  "servicios": ["proyector", "cafe"],
+  "notas": "Reunion",
+  "nombreCliente": "Ana Gomez",
+  "correoCliente": "ana@correo.com",
+  "tipoCliente": "MIEMBRO",
+  "modalidad": "HORA"
+}</pre>
+</div>
+
+<div class="clase">
+  <h3>PagoSolicitud <span class="tag dto">DTO entrada</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/PagoSolicitud.java</code></p>
+  <p><span class="label">Se usa en:</span> <code>POST /api/reservas/{id}/pago</code></p>
+
+  <p><span class="label">Qué hace.</span> Solo dos campos: <code>medio</code> (<code>TARJETA</code> o <code>EFECTIVO</code>) y <code>referencia</code> (por ejemplo <code>TRX-1001</code> o <code>FALLA</code> para probar rechazo).</p>
+
+  <p><span class="label">Cómo.</span> Record mínimo. El controlador lee <code>pago.medio()</code> y <code>pago.referencia()</code> y se los pasa a la fachada.</p>
+
+  <p><span class="label">Por qué no va dentro de ReservaSolicitud.</span> Crear y pagar son momentos distintos (F2 vs F5). Mezclarlos obligaría a mandar el pago al crear, o a tener campos inútiles. ISP a escala de API: cada cuerpo JSON pide solo lo de esa operación.</p>
+
+  <pre>{"medio": "TARJETA", "referencia": "TRX-1001"}</pre>
+</div>
+
+<!-- ===================== DTOs SALIDA ===================== -->
+<h2>5. DTO de salida (lo que sale)</h2>
+
+<div class="clase">
+  <h3>EspacioDto <span class="tag dto">DTO salida</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/EspacioDto.java</code></p>
+
+  <p><span class="label">Qué hace.</span> Versión “para la red” de un espacio: código, nombre, tipo, capacidad, tarifas, duración mínima en horas, si admite día completo.</p>
+
+  <p><span class="label">Cómo.</span> El método estático <code>desde(Espacio)</code> copia los datos del dominio. Convierte minutos a horas (<code>/ 60</code>) para que el JSON sea más legible en Postman.</p>
+
+  <p><span class="label">Por qué no devolver Espacio directo.</span> <code>Espacio</code> es abstracto y tiene comportamiento (métodos de reglas). El JSON es un contrato público. Si mañana el dominio gana un campo interno, el DTO puede seguir igual y los clientes no se rompen.</p>
+</div>
+
+<div class="clase">
+  <h3>DisponibilidadDto <span class="tag dto">DTO salida</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/DisponibilidadDto.java</code></p>
+
+  <p><span class="label">Qué hace.</span> Responde si un espacio está libre: código, franja, <code>disponible</code>, <code>motivo</code> y <code>origenCalendario</code> (<code>calendario-externo</code> o <code>cache</code>).</p>
+
+  <p><span class="label">Cómo.</span> <code>desde(ResultadoDisponibilidad)</code> aplana la franja del dominio en campos sueltos fecha/inicio/fin, más cómodos en JSON.</p>
+
+  <p><span class="label">Por qué incluye origenCalendario.</span> Sirve para demostrar el Proxy en la sustentación: la primera consulta dice <code>calendario-externo</code>; la segunda, misma franja, dice <code>cache</code>.</p>
+
+  <p><span class="label">Importante.</span> “No disponible” no es un error HTTP: la pregunta fue válida. La respuesta es 200 con <code>"disponible": false</code>. El 409 aparece cuando intentas <strong>crear</strong> una reserva en una franja ocupada.</p>
+</div>
+
+<div class="clase">
+  <h3>ReservaDto <span class="tag dto">DTO salida</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/ReservaDto.java</code></p>
+
+  <p><span class="label">Qué hace.</span> Es el JSON completo de una reserva: id, datos del espacio, franja, cliente, precio, estado y referencia de pago.</p>
+
+  <p><span class="label">Cómo.</span> <code>desde(Reserva)</code> lee getters del dominio y del espacio/franja anidados. No expone el objeto <code>EstadoReserva</code>: solo el nombre del estado (<code>PENDIENTE</code>, <code>CONFIRMADA</code>…).</p>
+
+  <p><span class="label">Por qué es casi igual a Reserva y aun así se separa.</span> Misma razón de la guía: el dominio es decisión interna; el DTO es contrato con Postman. Además, aplanar espacio y franja evita un JSON anidado confuso y oculta detalles de implementación (el objeto estado, el builder, etc.).</p>
+
+  <p><span class="label">Campos clave para las pruebas.</span> <code>subtotal</code> = precio del espacio con la tarifa; <code>total</code> = subtotal + extras; <code>estado</code> cambia con confirmar/cancelar/pagar; <code>referenciaPago</code> solo aparece tras un cobro exitoso.</p>
+</div>
+
+<div class="clase">
+  <h3>ResumenDto <span class="tag dto">DTO salida</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/ResumenDto.java</code></p>
+
+  <p><span class="label">Qué hace.</span> Cinco números del Observer: creadas, confirmadas, canceladas, finalizadas e ingresos.</p>
+
+  <p><span class="label">Cómo.</span> <code>desde(Snapshot)</code> copia el snapshot de <code>ResumenOperaciones</code>. El snapshot es una foto inmutable tomada en el dominio.</p>
+
+  <p><span class="label">Por qué no devolver el observador entero.</span> El observador tiene comportamiento (<code>actualizar</code>). Al cliente solo le importan las cifras. Devolver la clase del patrón acoplaría la API al Observer.</p>
+</div>
+
+<!-- ===================== ERRORES ===================== -->
+<h2>6. Manejo de errores</h2>
+
+<div class="clase">
+  <h3>ManejadorErrores <span class="tag err">Errores HTTP</span></h3>
+  <p><span class="label">Archivo:</span> <code>web/ManejadorErrores.java</span></p>
+
+  <p><span class="label">Qué hace.</span> Traduce excepciones a <code>{"error": "mensaje"}</code> con el código HTTP correcto. Es el reemplazo del <code>try/catch</code> + <code>System.out</code> que había en la versión de consola.</p>
+
+  <p><span class="label">Cómo.</span> Con <code>@RestControllerAdvice</code> Spring lo registra como vigilante global. Cada método <code>@ExceptionHandler</code> atiende un tipo (o varios). El método privado <code>error(...)</code> arma siempre el mismo formato de cuerpo.</p>
+
+  <table>
+    <tr><th>Excepción (dominio o Spring)</th><th>Código</th><th>Cuándo la verás</th></tr>
+    <tr><td>ReglaNegocioException</td><td>400</td><td>Domingo, aforo, extra inexistente, medio de pago inválido…</td></tr>
+    <tr><td>IllegalArgumentException</td><td>400</td><td>Datos inválidos genéricos del dominio</td></tr>
+    <tr><td>PagoRechazadoException</td><td>400</td><td>Referencia <code>FALLA</code> o que termina en <code>000</code></td></tr>
+    <tr><td>RecursoNoEncontradoException</td><td>404</td><td>Espacio o reserva que no existen</td></tr>
+    <tr><td>ConflictoReservaException</td><td>409</td><td>Franja ocupada o bloqueada por calendario externo</td></tr>
+    <tr><td>TransicionInvalidaException</td><td>409</td><td>Pagar una pendiente, confirmar una finalizada…</td></tr>
+    <tr><td>HttpMessageNotReadableException</td><td>400</td><td>JSON mal escrito (falta una llave, coma, etc.)</td></tr>
+    <tr><td>MissingServletRequestParameterException</td><td>400</td><td>Falta <code>fecha</code>, <code>inicio</code> o <code>fin</code> en la query</td></tr>
+    <tr><td>MethodArgumentTypeMismatchException</td><td>400</td><td>Fecha u hora con formato inválido</td></tr>
+    <tr><td>Exception (cualquier otra)</td><td>500</td><td>Error inesperado; se imprime el stack en la consola del servidor</td></tr>
+  </table>
+
+  <p><span class="label">Por qué el dominio no pone el 400.</span> El dominio es Java puro. No debe importar Spring ni saber qué es HTTP. Solo lanza excepciones con un mensaje claro. La web decide el código. Eso es SRP y la arquitectura del curso (dominio / config / web).</p>
+
+  <p><span class="label">Por qué 409 y no 400 en conflictos de estado.</span> 400 = “tu petición está mal armada o viola una regla de datos”. 409 = “el recurso existe, pero en este momento no puedes hacer esa operación” (ocupado o estado incorrecto). Postman debe ver esa diferencia.</p>
+
+  <p><span class="label">Formato siempre igual.</span></p>
+  <pre>{"error":"El espacio ya tiene una reserva en esa franja"}</pre>
+</div>
+
+<!-- ===================== MAPA CON F ===================== -->
+<h2>7. Relación con las funcionalidades F1–F6</h2>
+<table>
+  <tr><th>Funcionalidad</th><th>Clase web que la atiende</th><th>DTO que mueve</th></tr>
+  <tr><td>F1 Listar / disponibilidad</td><td>EspacioController</td><td>EspacioDto, DisponibilidadDto</td></tr>
+  <tr><td>F2 Crear reserva</td><td>ReservaController.crear</td><td>ReservaSolicitud → ReservaDto</td></tr>
+  <tr><td>F3 Consultar reserva</td><td>ReservaController.consultar</td><td>ReservaDto</td></tr>
+  <tr><td>F4 Confirmar / cancelar</td><td>ReservaController.confirmar / cancelar</td><td>ReservaDto</td></tr>
+  <tr><td>F5 Pagar</td><td>ReservaController.pagar</td><td>PagoSolicitud → ReservaDto</td></tr>
+  <tr><td>F6 Resumen</td><td>ResumenController</td><td>ResumenDto</td></tr>
+  <tr><td>Errores de todas</td><td>ManejadorErrores</td><td><code>{"error":"..."}</code></td></tr>
+</table>
+
+<h2>8. Preguntas típicas de sustentación sobre la web</h2>
+<ul>
+  <li><strong>¿Por qué el controlador no calcula el precio?</strong> Porque violaría la separación de capas; el precio lo arman Strategy + Decorator dentro de <code>NodoCowork</code>.</li>
+  <li><strong>¿Por qué existen DTO si Reserva ya tiene los datos?</strong> El DTO es el contrato público; Reserva es interno. Evolucionan por separado.</li>
+  <li><strong>¿Quién pone el código 404?</strong> El dominio lanza <code>RecursoNoEncontradoException</code>; <code>ManejadorErrores</code> la traduce a 404.</li>
+  <li><strong>¿El paquete web importa Spring?</strong> Sí. ¿El dominio? No. Esa es la regla del proyecto.</li>
+  <li><strong>¿Dónde se crea NodoCowork?</strong> En <code>config/NodocoworkConfig</code>, no en el controlador. El controlador solo lo recibe.</li>
+  <li><strong>¿Qué pasa si el JSON viene roto?</strong> Spring lanza <code>HttpMessageNotReadableException</code> antes de entrar al dominio; el manejador responde 400.</li>
+</ul>
+
+<h2>9. Resumen en una frase por clase</h2>
+<table>
+  <tr><th>Clase</th><th>En una frase</th></tr>
+  <tr><td>EspacioController</td><td>Traduce GET de espacios y disponibilidad a llamadas de la fachada.</td></tr>
+  <tr><td>ReservaController</td><td>Traduce crear, consultar, confirmar, cancelar y pagar.</td></tr>
+  <tr><td>ResumenController</td><td>Expone las cifras del Observer como JSON.</td></tr>
+  <tr><td>ReservaSolicitud</td><td>Forma del JSON de entrada al crear; lo convierte a DatosReserva.</td></tr>
+  <tr><td>PagoSolicitud</td><td>Forma del JSON de entrada al pagar (medio + referencia).</td></tr>
+  <tr><td>EspacioDto</td><td>JSON de salida de un espacio.</td></tr>
+  <tr><td>DisponibilidadDto</td><td>JSON de salida de una consulta de disponibilidad (incluye caché del Proxy).</td></tr>
+  <tr><td>ReservaDto</td><td>JSON de salida de una reserva (contrato público).</td></tr>
+  <tr><td>ResumenDto</td><td>JSON de salida del resumen operativo.</td></tr>
+  <tr><td>ManejadorErrores</td><td>Convierte excepciones del dominio (y de Spring) en 400/404/409/500 con {"error":"..."}.</td></tr>
+</table>
+
+<p class="small">Documento generado para estudiar el paquete <code>web</code> de NodoCowork. Las rutas y códigos deben coincidir con el README y con Postman.</p>
+
+</body>
+</html>

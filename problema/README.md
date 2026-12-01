@@ -427,9 +427,8 @@ Las horas en la respuesta salen con segundos (`09:00:00`). En la petición puede
 
 ## Aporte del grupo
 
-| Integrante | Qué hizo |
-|---|---|
-| Completar con los nombres del grupo antes de entregar | Dominio, configuración, API y este documento |
+| Integrante |
+|Julian Leonardo Pardo Rodriguez 20242020133|Jorge Eduardo Diaz Puentes 20242020300|
 
 Cada persona del grupo tiene que poder explicar cualquier clase y hacer en vivo el cambio de la sección anterior.
 

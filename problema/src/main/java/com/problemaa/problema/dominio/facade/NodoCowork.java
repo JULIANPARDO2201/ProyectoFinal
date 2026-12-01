@@ -82,14 +82,19 @@ public class NodoCowork {
         Espacio espacio = espacios.buscar(codigo);
         return consulta.consultar(espacio, new Franja(fecha, inicio, fin));
     }
-
+    
+    
+    //Con synchronized, si un hilo está dentro de crearReserva, confirmar, cancelar o pagar, los demás esperan a que termine.
     public synchronized Reserva crearReserva(DatosReserva datos) {
         if (datos.getCodigoEspacio() == null || datos.getCodigoEspacio().isBlank()) {
             throw new ReglaNegocioException("Debe indicar el codigo del espacio");
         }
+        //.trim() quita los espacios en blanco al inicio y al final del texto.
         Espacio espacio = espacios.buscar(datos.getCodigoEspacio().trim());
         String tipo = normalizar(datos.getTipoCliente());
         String modalidad = normalizar(datos.getModalidad());
+
+        //condicion ? valorSiEsVerdadero : valorSiEsFalso
         String nombre = datos.getNombreCliente() == null ? "" : datos.getNombreCliente().trim();
         String correo = datos.getCorreoCliente() == null ? "" : datos.getCorreoCliente().trim();
         List<String> extras = normalizarServicios(datos.getServicios());
@@ -172,6 +177,7 @@ public class NodoCowork {
         if (texto == null) {
             return "";
         }
+        //Locale.ROOT es una constante de Java que representa un locale “neutro”: sin país y sin idioma concreto.
         return texto.trim().toUpperCase(Locale.ROOT);
     }
 

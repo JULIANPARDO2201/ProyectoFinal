@@ -20,6 +20,14 @@ public class EspacioController {
         this.nodo = nodo;
     }
 
+    // GET /api/espacios
+    // Al exponer: este metodo NO tiene reglas de negocio; solo traduce HTTP <-> dominio.
+    // 1) @GetMapping: Spring atiende GET a /api/espacios (el prefijo esta en @RequestMapping).
+    // 2) nodo.listarEspacios(): pide al Facade (NodoCowork) los Espacio del dominio.
+    // 3) .stream(): recorre esa lista como un flujo.
+    // 4) .map(EspacioDto::desde): cada Espacio del dominio se convierte en EspacioDto
+    //    (contrato JSON publico; no devolvemos la clase del dominio).
+    // 5) .toList(): arma la lista final; Spring la serializa a JSON automaticamente.
     @GetMapping
     public List<EspacioDto> listar() {
         return nodo.listarEspacios().stream().map(EspacioDto::desde).toList();

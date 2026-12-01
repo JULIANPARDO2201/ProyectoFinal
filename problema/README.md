@@ -427,8 +427,10 @@ Las horas en la respuesta salen con segundos (`09:00:00`). En la petición puede
 
 ## Aporte del grupo
 
-| Integrante |
-|Julian Leonardo Pardo Rodriguez 20242020133|Jorge Eduardo Diaz Puentes 20242020300|
+| Integrante | Código |
+|---|---|
+| Julian Leonardo Pardo Rodriguez | 20242020133 |
+| Jorge Eduardo Diaz Puentes | 20242020300 |
 
 Cada persona del grupo tiene que poder explicar cualquier clase y hacer en vivo el cambio de la sección anterior.
 
